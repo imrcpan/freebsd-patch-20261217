@@ -158,7 +158,9 @@ NORMAL_FWO= ${CC:N${CCACHE_BIN}} -c ${ASM_CFLAGS} ${WERROR} -o ${.TARGET} \
 NOSAN_C= ${NORMAL_C:N-fsanitize*:N-fno-sanitize*:N-fasan-shadow-offset*}
 
 # for ZSTD in the kernel (include zstd/lib/freebsd before other CFLAGS)
-ZSTD_C= ${CC} -c -DZSTD_HEAPMODE=1 -I$S/contrib/zstd/lib/freebsd ${CFLAGS} \
+# Must be on the command line, not in zstd_kfreebsd.h: some zstd sources
+# include common/bmi2.h before any header that reaches it.
+ZSTD_C= ${CC} -c -DZSTD_HEAPMODE=1 -DZSTD_USE_KERNEL_CPU_FEATURES=1 -I$S/contrib/zstd/lib/freebsd ${CFLAGS} \
 	-I$S/contrib/zstd/lib -I$S/contrib/zstd/lib/common ${WERROR} \
 	-Wno-missing-prototypes -U__BMI__ -DZSTD_NO_INTRINSICS \
 	-DZSTD_DISABLE_ASM ${.IMPSRC}
